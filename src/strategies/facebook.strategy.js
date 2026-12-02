@@ -35,25 +35,52 @@ class FacebookStrategy extends LoginStrategy {
       code
     });
 
-    const respuestaToken = await fetch(
-      `https://graph.facebook.com/v19.0/oauth/access_token?${paramsToken.toString()}`
-    );
+    let respuestaToken;
+    try {
+      respuestaToken = await fetch(
+        `https://graph.facebook.com/v19.0/oauth/access_token?${paramsToken.toString()}`
+      );
+    } catch (error) {
+      console.error('[facebook] error de red al canjear el codigo:', error.message);
+      throw new AppError(502, 'No fue posible contactar al proveedor Facebook');
+    }
+
     if (!respuestaToken.ok) {
       throw new UnauthorizedError('No fue posible validar el codigo de Facebook');
     }
-    const datosToken = await respuestaToken.json();
+
+    let datosToken;
+    try {
+      datosToken = await respuestaToken.json();
+    } catch (error) {
+      throw new AppError(502, 'Facebook devolvio una respuesta invalida');
+    }
 
     const paramsPerfil = new URLSearchParams({
       fields: 'id,name,email',
       access_token: datosToken.access_token
     });
-    const respuestaPerfil = await fetch(
-      `https://graph.facebook.com/me?${paramsPerfil.toString()}`
-    );
+
+    let respuestaPerfil;
+    try {
+      respuestaPerfil = await fetch(
+        `https://graph.facebook.com/me?${paramsPerfil.toString()}`
+      );
+    } catch (error) {
+      console.error('[facebook] error de red al pedir el perfil:', error.message);
+      throw new AppError(502, 'No fue posible contactar al proveedor Facebook');
+    }
+
     if (!respuestaPerfil.ok) {
       throw new UnauthorizedError('No fue posible obtener el perfil de Facebook');
     }
-    const perfil = await respuestaPerfil.json();
+
+    let perfil;
+    try {
+      perfil = await respuestaPerfil.json();
+    } catch (error) {
+      throw new AppError(502, 'Facebook devolvio un perfil invalido');
+    }
 
     // Facebook puede no entregar el correo; oauth.service lo controla.
     return {

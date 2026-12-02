@@ -31,30 +31,55 @@ class GoogleStrategy extends LoginStrategy {
       throw new AppError(500, 'Google OAuth no esta configurado');
     }
 
-    const respuestaToken = await fetch('https://oauth2.googleapis.com/token', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: new URLSearchParams({
-        grant_type: 'authorization_code',
-        code,
-        client_id: env.google.clientId,
-        client_secret: env.google.clientSecret,
-        redirect_uri: env.google.callbackUrl
-      })
-    });
+    let respuestaToken;
+    try {
+      respuestaToken = await fetch('https://oauth2.googleapis.com/token', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({
+          grant_type: 'authorization_code',
+          code,
+          client_id: env.google.clientId,
+          client_secret: env.google.clientSecret,
+          redirect_uri: env.google.callbackUrl
+        })
+      });
+    } catch (error) {
+      console.error('[google] error de red al canjear el codigo:', error.message);
+      throw new AppError(502, 'No fue posible contactar al proveedor Google');
+    }
 
     if (!respuestaToken.ok) {
       throw new UnauthorizedError('No fue posible validar el codigo de Google');
     }
-    const datosToken = await respuestaToken.json();
 
-    const respuestaPerfil = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
-      headers: { Authorization: `Bearer ${datosToken.access_token}` }
-    });
+    let datosToken;
+    try {
+      datosToken = await respuestaToken.json();
+    } catch (error) {
+      throw new AppError(502, 'Google devolvio una respuesta invalida');
+    }
+
+    let respuestaPerfil;
+    try {
+      respuestaPerfil = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+        headers: { Authorization: `Bearer ${datosToken.access_token}` }
+      });
+    } catch (error) {
+      console.error('[google] error de red al pedir el perfil:', error.message);
+      throw new AppError(502, 'No fue posible contactar al proveedor Google');
+    }
+
     if (!respuestaPerfil.ok) {
       throw new UnauthorizedError('No fue posible obtener el perfil de Google');
     }
-    const perfil = await respuestaPerfil.json();
+
+    let perfil;
+    try {
+      perfil = await respuestaPerfil.json();
+    } catch (error) {
+      throw new AppError(502, 'Google devolvio un perfil invalido');
+    }
 
     return {
       proveedor: 'google',
