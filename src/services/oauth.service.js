@@ -1,0 +1,161 @@
+'use strict';
+
+const { env } = require('../config/env');
+const { crearEstrategia } = require('../strategies/strategy.factory');
+const { cuentaRepository } = require('../repositories/cuenta.repository');
+const { identidadRepository } = require('../repositories/identidad.repository');
+const { oauthCodeRepository } = require('../repositories/oauthCode.repository');
+const { oauthStateRepository } = require('../repositories/oauthState.repository');
+const { Cuenta } = require('../models/cuenta.model');
+const {
+  generarTokenAleatorio,
+  hashToken
+} = require('../utils/crypto');
+const { firmarToken } = require('../utils/jwt');
+const { AppError, UnauthorizedError, ValidationError } = require('../utils/errors');
+
+const STATE_MINUTOS = 10;
+const CODIGO_OAUTH_MINUTOS = 5;
+
+function construirRedirect(codigo, proveedor) {
+  const base = env.appRedirectUrl;
+  try {
+    const url = new URL(base);
+    url.searchParams.set('codigo', codigo);
+    url.searchParams.set('proveedor', proveedor);
+    return url.toString();
+  } catch (error) {
+    const separador = base.includes('?') ? '&' : '?';
+    return `${base}${separador}codigo=${encodeURIComponent(codigo)}&proveedor=${encodeURIComponent(proveedor)}`;
+  }
+}
+
+const oauthService = {
+  async generarUrlAutorizacion(proveedor) {
+    const estrategia = crearEstrategia(proveedor);
+    if (typeof estrategia.crearUrlAutorizacion !== 'function') {
+      throw new AppError(400, 'El proveedor no soporta OAuth');
+    }
+
+    const state = generarTokenAleatorio(24);
+    await oauthStateRepository.crear({
+      state,
+      proveedor: estrategia.nombre,
+      expiraEn: new Date(Date.now() + STATE_MINUTOS * 60 * 1000)
+    });
+
+    return estrategia.crearUrlAutorizacion(state);
+  },
+
+  async procesarCallback(proveedor, query) {
+    const { code, state, error } = query || {};
+
+    if (error) {
+      throw new AppError(401, 'El usuario cancelo o el proveedor devolvio un error');
+    }
+    if (!code || !state) {
+      throw new ValidationError([
+        { campo: 'code', mensaje: 'Falta el codigo de autorizacion o el parametro state' }
+      ]);
+    }
+
+    const stateValido = await oauthStateRepository.consumir(String(state));
+    if (!stateValido) {
+      throw new UnauthorizedError('El parametro state es invalido o expiro');
+    }
+
+    const estrategia = crearEstrategia(proveedor);
+    const perfil = await estrategia.autenticar({ code: String(code) });
+
+    if (!perfil || !perfil.correo) {
+      throw new ValidationError([
+        { campo: 'correo', mensaje: 'El proveedor no entrego un correo electronico' }
+      ]);
+    }
+    if (!perfil.proveedorUsuarioId) {
+      throw new UnauthorizedError('El proveedor no entrego un identificador valido');
+    }
+
+    // Una sola cuenta por correo: si existe se vincula, si no se crea.
+    let cuentaFila = null;
+    const identidad = await identidadRepository.buscarPorProveedor(
+      perfil.proveedor,
+      perfil.proveedorUsuarioId
+    );
+
+    if (identidad) {
+      cuentaFila = await cuentaRepository.buscarPorId(identidad.cuenta_id);
+    }
+
+    if (!cuentaFila) {
+      cuentaFila = await cuentaRepository.buscarPorCorreo(perfil.correo);
+      if (cuentaFila) {
+        // Correo ajeno no verificado: se anula su contrasena para evitar que
+        // alguien se apropie de un correo que no le pertenece.
+        if (!cuentaFila.verificado) {
+          cuentaFila = await cuentaRepository.anularPasswordYVerificar(cuentaFila.id);
+        }
+      } else {
+        cuentaFila = await cuentaRepository.crear({
+          correo: perfil.correo,
+          passwordHash: null,
+          nombre: perfil.nombre || 'Usuario',
+          verificado: true
+        });
+      }
+
+      await identidadRepository.crear({
+        cuentaId: cuentaFila.id,
+        proveedor: perfil.proveedor,
+        proveedorUsuarioId: perfil.proveedorUsuarioId,
+        correo: perfil.correo
+      });
+    }
+
+    if (!cuentaFila) {
+      throw new AppError(500, 'No fue posible resolver la cuenta del proveedor');
+    }
+
+    // Codigo de un solo uso para canjear por el JWT. El JWT nunca viaja en la URL.
+    const codigoOauth = generarTokenAleatorio(32);
+    await oauthCodeRepository.crear({
+      cuentaId: cuentaFila.id,
+      codigoHash: hashToken(codigoOauth),
+      proveedor: perfil.proveedor,
+      expiraEn: new Date(Date.now() + CODIGO_OAUTH_MINUTOS * 60 * 1000)
+    });
+
+    return {
+      redirectUrl: construirRedirect(codigoOauth, perfil.proveedor),
+      codigo: codigoOauth,
+      proveedor: perfil.proveedor
+    };
+  },
+
+  async canjearCodigo(codigo) {
+    const codigoStr = String(codigo || '').trim();
+    if (codigoStr.length === 0) {
+      throw new ValidationError([{ campo: 'codigo', mensaje: 'El codigo es obligatorio' }]);
+    }
+
+    const registro = await oauthCodeRepository.buscarActivoPorHash(hashToken(codigoStr));
+    if (!registro) {
+      throw new UnauthorizedError('El codigo es invalido, ya se uso o expiro');
+    }
+
+    await oauthCodeRepository.marcarUsado(registro.id);
+    const fila = await cuentaRepository.buscarPorId(registro.cuenta_id);
+    if (!fila) {
+      throw new UnauthorizedError('La cuenta asociada no existe');
+    }
+
+    const cuenta = Cuenta.fromRow(fila);
+    return {
+      token: firmarToken(cuenta),
+      tipo: 'Bearer',
+      cuenta: cuenta.toPublic()
+    };
+  }
+};
+
+module.exports = { oauthService };
