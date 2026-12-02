@@ -112,7 +112,12 @@ function adaptarPersona(persona) {
     persona.nombreCompleto ||
     `${persona.nombres || ''} ${persona.apellidos || ''}`.trim();
 
-  const edad = Number.isFinite(Number(persona.edad)) ? Number(persona.edad) : null;
+  const edad =
+    persona.edad === null || persona.edad === undefined || persona.edad === ''
+      ? null
+      : Number.isFinite(Number(persona.edad))
+        ? Number(persona.edad)
+        : null;
 
   return {
     nombreCompleto: nombreCompleto || 'Sin nombre',
