@@ -1,7 +1,7 @@
 'use strict';
 
 const { EventEmitter } = require('events');
-const emailService = require('./email.service');
+const emailService = require('../services/email.service');
 
 /**
  * Patron Observer: cuando se registra una cuenta (o se reenvia la
