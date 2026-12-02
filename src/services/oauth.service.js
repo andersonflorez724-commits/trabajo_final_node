@@ -65,6 +65,9 @@ const oauthService = {
     }
 
     const estrategia = crearEstrategia(proveedor);
+    if (stateValido.proveedor !== estrategia.nombre) {
+      throw new UnauthorizedError('El parametro state no corresponde al proveedor');
+    }
     const perfil = await estrategia.autenticar({ code: String(code) });
 
     if (!perfil || !perfil.correo) {
