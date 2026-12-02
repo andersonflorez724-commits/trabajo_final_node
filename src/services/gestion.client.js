@@ -48,9 +48,8 @@ function conReintentosYTimeout(fn, { reintentos = 2, timeoutMs = env.gestionTime
       }
     }
 
-    throw new ServiceUnavailableError(
-      `No fue posible contactar al servicio de gestion: ${ultimoError ? ultimoError.message : 'sin detalle'}`
-    );
+    console.error('[gestion.client] se agotaron los reintentos:', ultimoError ? ultimoError.message : 'sin detalle');
+    throw new ServiceUnavailableError('No fue posible contactar al servicio de gestion. Intente de nuevo mas tarde');
   };
 }
 
