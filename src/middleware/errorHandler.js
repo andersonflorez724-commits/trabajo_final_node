@@ -24,11 +24,14 @@ function errorHandler(err, req, res, next) { // eslint-disable-line no-unused-va
     mensaje = 'Identificador o dato con formato invalido';
   }
 
-  if (status >= 500) {
+  if (status >= 500 && status !== 502 && status !== 503) {
     // El detalle queda en el servidor, no viaja al cliente.
     console.error('[error]', err);
     mensaje = 'Error interno del servidor';
     detalles = [];
+  } else if (status === 502 || status === 503) {
+    // Errores de un proveedor externo: se conserva el mensaje claro.
+    console.error('[dependencia]', err.message);
   }
 
   if (res.headersSent) {
