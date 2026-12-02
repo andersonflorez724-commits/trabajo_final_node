@@ -1,0 +1,144 @@
+{
+  "info": {
+    "name": "Gestion de Personal - Microservicios",
+    "_postman_id": "b1f0c2d4-0000-4000-8000-000000000001",
+    "description": "Colección de prueba para los tres microservicios. Configure las variables de entorno con las direcciones públicas desplegadas.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "authUrl", "value": "https://srv-autenticacion.onrender.com" },
+    { "key": "gestionUrl", "value": "https://srv-gestion.onrender.com" },
+    { "key": "reportesUrl", "value": "https://srv-reportes.onrender.com" },
+    { "key": "token", "value": "" },
+    { "key": "codigo", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Autenticacion",
+      "item": [
+        {
+          "name": "Registro",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"correo\": \"persona@example.com\",\n  \"password\": \"Password123\",\n  \"nombre\": \"Persona de Prueba\"\n}" },
+            "url": { "raw": "{{authUrl}}/api/auth/registro", "host": ["{{authUrl}}"], "path": ["api", "auth", "registro"] }
+          }
+        },
+        {
+          "name": "Verificar codigo",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"correo\": \"persona@example.com\",\n  \"codigo\": \"123456\"\n}" },
+            "url": { "raw": "{{authUrl}}/api/auth/verificar", "host": ["{{authUrl}}"], "path": ["api", "auth", "verificar"] }
+          }
+        },
+        {
+          "name": "Reenviar verificacion",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"correo\": \"persona@example.com\"\n}" },
+            "url": { "raw": "{{authUrl}}/api/auth/reenviar-verificacion", "host": ["{{authUrl}}"], "path": ["api", "auth", "reenviar-verificacion"] }
+          }
+        },
+        {
+          "name": "Login correo",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"correo\": \"persona@example.com\",\n  \"password\": \"Password123\"\n}" },
+            "url": { "raw": "{{authUrl}}/api/auth/login", "host": ["{{authUrl}}"], "path": ["api", "auth", "login"] }
+          }
+        },
+        {
+          "name": "OAuth token",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"codigo\": \"{{codigo}}\"\n}" },
+            "url": { "raw": "{{authUrl}}/api/auth/oauth/token", "host": ["{{authUrl}}"], "path": ["api", "auth", "oauth", "token"] }
+          }
+        },
+        {
+          "name": "Perfil",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{authUrl}}/api/auth/perfil", "host": ["{{authUrl}}"], "path": ["api", "auth", "perfil"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Gestion de personal",
+      "item": [
+        {
+          "name": "Listar personas",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{gestionUrl}}/api/usuarios", "host": ["{{gestionUrl}}"], "path": ["api", "usuarios"] }
+          }
+        },
+        {
+          "name": "Crear persona",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token}}" }],
+            "body": { "mode": "raw", "raw": "{\n  \"nombres\": \"Pedro\",\n  \"apellidos\": \"Ramírez\",\n  \"fechaNacimiento\": \"1995-03-10\",\n  \"ciudad\": \"Bogotá\",\n  \"correo\": \"pedro@example.com\"\n}" },
+            "url": { "raw": "{{gestionUrl}}/api/usuarios", "host": ["{{gestionUrl}}"], "path": ["api", "usuarios"] }
+          }
+        },
+        {
+          "name": "Detalle persona",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{gestionUrl}}/api/usuarios/1", "host": ["{{gestionUrl}}"], "path": ["api", "usuarios", "1"] }
+          }
+        },
+        {
+          "name": "Crear telefono",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token}}" }],
+            "body": { "mode": "raw", "raw": "{\n  \"usuarioId\": 1,\n  \"numero\": \"+573001234567\",\n  \"tipo\": \"Celular\"\n}" },
+            "url": { "raw": "{{gestionUrl}}/api/telefonos", "host": ["{{gestionUrl}}"], "path": ["api", "telefonos"] }
+          }
+        },
+        {
+          "name": "Listar redes sociales",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{gestionUrl}}/api/redes-sociales", "host": ["{{gestionUrl}}"], "path": ["api", "redes-sociales"] }
+          }
+        },
+        {
+          "name": "Crear perfil social",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token}}" }],
+            "body": { "mode": "raw", "raw": "{\n  \"usuarioId\": 1,\n  \"redSocialId\": 1,\n  \"urlPerfil\": \"https://facebook.com/pedro\"\n}" },
+            "url": { "raw": "{{gestionUrl}}/api/perfiles-sociales", "host": ["{{gestionUrl}}"], "path": ["api", "perfiles-sociales"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reportes",
+      "item": [
+        {
+          "name": "Descargar PDF",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{reportesUrl}}/api/reportes/personas", "host": ["{{reportesUrl}}"], "path": ["api", "reportes", "personas"] }
+          }
+        }
+      ]
+    }
+  ]
+}
