@@ -2,31 +2,50 @@
 
 const { sql } = require('../config/db');
 
-const SELECT_BASE = `
-  SELECT p.usuario_id,
-         p.red_social_id,
-         p.url_perfil,
-         r.nombre AS red_social_nombre,
-         (u.nombres || ' ' || u.apellidos) AS usuario_nombre
-  FROM personal_management.perfil_social p
-  JOIN personal_management.red_social r ON r.id = p.red_social_id
-  JOIN personal_management.usuario u ON u.id = p.usuario_id
-`;
-
+// Todas las consultas usan plantillas parametrizadas (nunca concatenacion de valores).
 const perfilSocialRepository = {
   async listar() {
-    return sql.unsafe(`${SELECT_BASE} ORDER BY p.usuario_id, r.nombre`);
+    return sql`
+      SELECT p.usuario_id,
+             p.red_social_id,
+             p.url_perfil,
+             r.nombre AS red_social_nombre,
+             (u.nombres || ' ' || u.apellidos) AS usuario_nombre
+      FROM personal_management.perfil_social p
+      JOIN personal_management.red_social r ON r.id = p.red_social_id
+      JOIN personal_management.usuario u ON u.id = p.usuario_id
+      ORDER BY p.usuario_id, r.nombre
+    `;
   },
 
   async listarPorUsuario(usuarioId) {
-    return sql.unsafe(`${SELECT_BASE} WHERE p.usuario_id = $1 ORDER BY r.nombre`, [usuarioId]);
+    return sql`
+      SELECT p.usuario_id,
+             p.red_social_id,
+             p.url_perfil,
+             r.nombre AS red_social_nombre,
+             (u.nombres || ' ' || u.apellidos) AS usuario_nombre
+      FROM personal_management.perfil_social p
+      JOIN personal_management.red_social r ON r.id = p.red_social_id
+      JOIN personal_management.usuario u ON u.id = p.usuario_id
+      WHERE p.usuario_id = ${usuarioId}
+      ORDER BY r.nombre
+    `;
   },
 
   async obtener(redSocialId, usuarioId) {
-    const [row] = await sql.unsafe(
-      `${SELECT_BASE} WHERE p.red_social_id = $1 AND p.usuario_id = $2 LIMIT 1`,
-      [redSocialId, usuarioId]
-    );
+    const [row] = await sql`
+      SELECT p.usuario_id,
+             p.red_social_id,
+             p.url_perfil,
+             r.nombre AS red_social_nombre,
+             (u.nombres || ' ' || u.apellidos) AS usuario_nombre
+      FROM personal_management.perfil_social p
+      JOIN personal_management.red_social r ON r.id = p.red_social_id
+      JOIN personal_management.usuario u ON u.id = p.usuario_id
+      WHERE p.red_social_id = ${redSocialId} AND p.usuario_id = ${usuarioId}
+      LIMIT 1
+    `;
     return row || null;
   },
 
