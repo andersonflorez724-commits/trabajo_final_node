@@ -14,7 +14,7 @@ const {
 const { firmarToken } = require('../utils/jwt');
 const { AppError, UnauthorizedError, ValidationError } = require('../utils/errors');
 
-const STATE_MINUTOS = 10;
+const STATE_MINUTOS = 30;
 const CODIGO_OAUTH_MINUTOS = 5;
 
 function construirRedirect(codigo, proveedor) {
