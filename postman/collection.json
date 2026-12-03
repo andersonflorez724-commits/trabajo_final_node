@@ -21,7 +21,7 @@
           "request": {
             "method": "POST",
             "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\n  \"correo\": \"persona@example.com\",\n  \"password\": \"Password123\",\n  \"nombre\": \"Persona de Prueba\"\n}" },
+            "body": { "mode": "raw", "raw": "{\n  \"correo\": \"persona@example.com\",\n  \"password\": \"ClaveDeEjemplo123\",\n  \"nombre\": \"Persona de Prueba\"\n}" },
             "url": { "raw": "{{authUrl}}/api/auth/registro", "host": ["{{authUrl}}"], "path": ["api", "auth", "registro"] }
           }
         },
@@ -48,7 +48,7 @@
           "request": {
             "method": "POST",
             "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\n  \"correo\": \"persona@example.com\",\n  \"password\": \"Password123\"\n}" },
+            "body": { "mode": "raw", "raw": "{\n  \"correo\": \"persona@example.com\",\n  \"password\": \"ClaveDeEjemplo123\"\n}" },
             "url": { "raw": "{{authUrl}}/api/auth/login", "host": ["{{authUrl}}"], "path": ["api", "auth", "login"] }
           }
         },
@@ -148,7 +148,7 @@
           "request": {
             "method": "POST",
             "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\n  \"correo\": \"persona@example.com\",\n  \"password\": \"Password123\",\n  \"nombre\": \"Persona de Prueba\"\n}" },
+            "body": { "mode": "raw", "raw": "{\n  \"correo\": \"persona@example.com\",\n  \"password\": \"ClaveDeEjemplo123\",\n  \"nombre\": \"Persona de Prueba\"\n}" },
             "url": { "raw": "{{authUrl}}/api/auth/registro", "host": ["{{authUrl}}"], "path": ["api", "auth", "registro"] }
           }
         },
@@ -166,7 +166,7 @@
           "request": {
             "method": "POST",
             "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\n  \"correo\": \"sinverificar@example.com\",\n  \"password\": \"Password123\"\n}" },
+            "body": { "mode": "raw", "raw": "{\n  \"correo\": \"sinverificar@example.com\",\n  \"password\": \"ClaveDeEjemplo123\"\n}" },
             "url": { "raw": "{{authUrl}}/api/auth/login", "host": ["{{authUrl}}"], "path": ["api", "auth", "login"] }
           }
         },
