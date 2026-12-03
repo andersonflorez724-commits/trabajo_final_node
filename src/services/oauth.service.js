@@ -16,6 +16,46 @@ const { AppError, UnauthorizedError, ValidationError } = require('../utils/error
 
 const STATE_MINUTOS = 30;
 const CODIGO_OAUTH_MINUTOS = 5;
+const RESULTADO_TTL_MS = 5 * 60 * 1000;
+
+// Cache temporal para tolerar peticiones duplicadas al callback (doble clic,
+// reintentos del navegador o escaneres de enlaces): el state es de un solo uso,
+// pero una segunda peticion con el mismo state devuelve el mismo resultado.
+const resultadosPorState = new Map();
+
+function claveResultado(proveedor, state) {
+  return `${proveedor}:${state}`;
+}
+
+function guardarResultado(proveedor, state, resultado) {
+  resultadosPorState.set(claveResultado(proveedor, state), {
+    resultado,
+    expiraEn: Date.now() + RESULTADO_TTL_MS
+  });
+}
+
+function obtenerResultado(proveedor, state) {
+  const clave = claveResultado(proveedor, state);
+  const entrada = resultadosPorState.get(clave);
+  if (!entrada) return null;
+  if (entrada.expiraEn <= Date.now()) {
+    resultadosPorState.delete(clave);
+    return null;
+  }
+  return entrada.resultado;
+}
+
+const limpiezaResultados = setInterval(() => {
+  const ahora = Date.now();
+  for (const [clave, entrada] of resultadosPorState) {
+    if (entrada.expiraEn <= ahora) {
+      resultadosPorState.delete(clave);
+    }
+  }
+}, 60 * 1000);
+if (typeof limpiezaResultados.unref === 'function') {
+  limpiezaResultados.unref();
+}
 
 function construirRedirect(codigo, proveedor) {
   const base = env.appRedirectUrl;
@@ -59,7 +99,14 @@ const oauthService = {
       ]);
     }
 
-    const stateValido = await oauthStateRepository.consumir(String(state));
+    const stateStr = String(state);
+    const resultadoCacheado = obtenerResultado(proveedor, stateStr);
+    if (resultadoCacheado) {
+      console.log('[oauth] callback duplicado; se reutiliza el resultado de', proveedor);
+      return resultadoCacheado;
+    }
+
+    const stateValido = await oauthStateRepository.consumir(stateStr);
     if (!stateValido) {
       throw new UnauthorizedError('El parametro state es invalido o expiro');
     }
@@ -128,11 +175,13 @@ const oauthService = {
       expiraEn: new Date(Date.now() + CODIGO_OAUTH_MINUTOS * 60 * 1000)
     });
 
-    return {
+    const resultado = {
       redirectUrl: construirRedirect(codigoOauth, perfil.proveedor),
       codigo: codigoOauth,
       proveedor: perfil.proveedor
     };
+    guardarResultado(proveedor, stateStr, resultado);
+    return resultado;
   },
 
   async canjearCodigo(codigo) {
