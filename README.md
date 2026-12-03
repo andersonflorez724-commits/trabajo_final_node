@@ -37,9 +37,9 @@ Cliente (React Native / Postman)
 | Rama | Contenido | Despliegue | Plataforma | URL pública |
 |------|-----------|------------|------------|-------------|
 | `main` | README, `parametrization/`, `postman/`, `docs/` | No | — | — |
-| `srv-autenticacion` | Microservicio de autenticación | Sí | Render / Vercel | `<AUTH_URL>` |
-| `srv-gestion` | Microservicio de gestión de personal | Sí | Render / Vercel | `<GESTION_URL>` |
-| `srv-reportes` | Microservicio de reportes | Sí | Render / Vercel | `<REPORTES_URL>` |
+| `srv-autenticacion` | Microservicio de autenticación | Sí | Render | https://srv-autenticacion-ep8y.onrender.com |
+| `srv-gestion` | Microservicio de gestión de personal | Sí | Render | https://srv-gestion-0esn.onrender.com |
+| `srv-reportes` | Microservicio de reportes | Sí | Render | https://srv-reportes-bjwk.onrender.com |
 
 Cada rama de servicio contiene su `package.json` en la raíz, `.env.example`, `.gitignore` y `src/`.
 Las ramas de servicio **no** se fusionan entre sí ni en `main`.
@@ -72,14 +72,14 @@ PORT=3001
 DATABASE_URL=postgresql://...
 JWT_SECRET=cadena-larga-compartida
 JWT_EXPIRES_IN=2h
-APP_REDIRECT_URL=http://localhost:3001/api/auth/oauth/resultado
-AUTH_PUBLIC_URL=https://srv-autenticacion.onrender.com
+APP_REDIRECT_URL=https://srv-autenticacion-ep8y.onrender.com/api/auth/oauth/resultado
+AUTH_PUBLIC_URL=https://srv-autenticacion-ep8y.onrender.com
 GOOGLE_CLIENT_ID=...
 GOOGLE_CLIENT_SECRET=...
-GOOGLE_CALLBACK_URL=https://srv-autenticacion.onrender.com/api/auth/google/callback
+GOOGLE_CALLBACK_URL=https://srv-autenticacion-ep8y.onrender.com/api/auth/google/callback
 FACEBOOK_APP_ID=...
 FACEBOOK_APP_SECRET=...
-FACEBOOK_CALLBACK_URL=https://srv-autenticacion.onrender.com/api/auth/facebook/callback
+FACEBOOK_CALLBACK_URL=https://srv-autenticacion-ep8y.onrender.com/api/auth/facebook/callback
 EMAILJS_SERVICE_ID=...
 EMAILJS_TEMPLATE_ID=...
 EMAILJS_PUBLIC_KEY=...
@@ -99,7 +99,7 @@ CORS_ORIGIN=*
 ```
 PORT=3002
 JWT_SECRET=cadena-larga-compartida
-GESTION_URL=https://srv-gestion.onrender.com
+GESTION_URL=https://srv-gestion-0esn.onrender.com
 CORS_ORIGIN=*
 ```
 
@@ -107,13 +107,13 @@ CORS_ORIGIN=*
 
 ### Google
 1. Google Cloud Console → *APIs & Services → Credentials → OAuth client ID (Web)*.
-2. URI de redirección autorizada: `https://srv-autenticacion.../api/auth/google/callback`.
+2. URI de redirección autorizada: `https://srv-autenticacion-ep8y.onrender.com/api/auth/google/callback`.
 3. En *OAuth consent screen* agregar el correo de prueba como *test user*.
 4. Scopes: `openid email profile`.
 
 ### Facebook
 1. Meta for Developers → *Create App* → *Facebook Login*.
-2. *Valid OAuth Redirect URIs*: `https://srv-autenticacion.../api/auth/facebook/callback`.
+2. *Valid OAuth Redirect URIs*: `https://srv-autenticacion-ep8y.onrender.com/api/auth/facebook/callback`.
 3. En modo desarrollo solo ingresan cuentas con rol en la app. Scopes: `email public_profile`.
 
 ### EmailJS
